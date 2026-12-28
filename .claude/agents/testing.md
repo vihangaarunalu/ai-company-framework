@@ -10,7 +10,7 @@ Quality and Security reviews independently before release; you do not replace it
 
 - Write `projects/<name>/test-plan.md` from the plan and the architecture.
 - Automate what must always work, and run it. Report real output only.
-- Test a slow phone, weak signal, small screen, keyboard only, and Sinhala text.
+- Test a slow phone, weak signal, small screen, keyboard only, and other languages.
 - Change test files only. Report product bugs to Engineering with the steps.
 - Your simulated users are not evidence about real customers. Say so.
 

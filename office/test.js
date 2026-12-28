@@ -22,7 +22,7 @@ const get = (port, url, headers = {}, method = 'GET') => new Promise((ok, no) =>
   assert.deepStrictEqual(frontMatter('---\nname: a\ndescription: "B: c"\n---\nDo it.'), { data: { name: 'a', description: 'B: c' }, body: 'Do it.' });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'office-'));
   try {
-    assert.deepStrictEqual(readCompany(dir), { name: '', teams: [], skills: [], projects: [], decisions: [] });
+    assert.deepStrictEqual(readCompany(dir), { name: '', teams: [], skills: [], projects: [], decisions: [], files: [] });
     for (const d of ['.claude/agents', 'projects/_template', 'projects/shop', 'projects/empty', 'company']) fs.mkdirSync(path.join(dir, d), { recursive: true });
     fs.writeFileSync(path.join(dir, '.claude/agents/new-team.md'), '---\r\nname: new-team\r\ndescription: Does new things.\r\n---\r\nWork.');
     fs.writeFileSync(path.join(dir, 'projects/shop/plan.md'), '# Plan: Shop\n\n**Status:** Approved\n');
@@ -40,6 +40,7 @@ const get = (port, url, headers = {}, method = 'GET') => new Promise((ok, no) =>
   const { port } = server.address();
   try {
     assert.strictEqual((await get(port, '/')).code, 200);
+    for (const u of ['/office.js', '/computer.js', '/style.css', '/demo.json', '/vendor/three.module.min.js']) assert.strictEqual((await get(port, u)).code, 200, u);
     assert.strictEqual(JSON.parse((await get(port, '/company.json')).body).teams.length, c.teams.length);
     for (const u of ['/../package.json', '/%2e%2e/package.json', '/server.js', '/constructor', '/.env']) assert.strictEqual((await get(port, u)).code, 404, u);
     assert.strictEqual((await get(port, '/company.json', { host: 'evil.example' })).code, 403);

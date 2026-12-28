@@ -63,7 +63,9 @@ function readCompany(root) {
     .map(l => { const [date, what, why] = l.split('|').slice(1).map(s => s.trim()); return { date, what: what || '', why: why || '' }; });
 
   const name = (read(path.join(root, 'company/profile.md')).match(/\*\*Name:\*\*[ \t]*(\S.*)/) || [])[1];
-  return { name: (name || '').trim(), teams, skills, projects, decisions };
+  const files = ['CLAUDE.md', 'company/profile.md', 'company/decisions.md']
+    .map(file => ({ file, text: read(path.join(root, file)) })).filter(f => f.text);
+  return { name: (name || '').trim(), teams, skills, projects, decisions, files };
 }
 
 module.exports = { readCompany, frontMatter };

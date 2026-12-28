@@ -11,6 +11,7 @@
 <header>
   <h1 id="name">Your company</h1>
   <nav aria-label="Office">
+    <button id="walk" class="go">Walk around</button>
     <button data-open="projects">Projects</button>
     <button data-open="decisions">Decisions</button>
     <button data-open="commands">Commands</button>
@@ -18,15 +19,23 @@
   </nav>
 </header>
 <main>
-  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="scene" tabindex="-1" aria-label="The office in 3D"></canvas>
   <div id="labels" role="group" aria-label="Teams"></div>
   <p id="note" hidden></p>
   <p id="hint">Click a team to visit it. Drag to look around, scroll to come closer.</p>
+  <div id="hud" hidden>
+    <i id="dot" aria-hidden="true"></i>
+    <button id="use" hidden></button>
+    <p id="keys"></p>
+    <button id="leave">Leave the walk</button>
+    <button id="step" aria-label="Hold to walk forward">Walk</button>
+  </div>
 </main>
 <aside id="panel" aria-label="Details" tabindex="-1" hidden>
   <button id="close" aria-label="Close details">×</button>
   <div id="content"></div>
 </aside>
+<dialog id="computer" aria-label="Computer"></dialog>
 <script type="module" src="office.js"></script>
 </body>
 </html>

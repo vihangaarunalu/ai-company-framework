@@ -1,13 +1,21 @@
 # AI Company Framework
 
-**Run Claude Code like a small company.** You are the CEO. Five AI teams plan,
-make and check the work, and the rules say nothing is built or launched without
-your yes.
+**Walk into your own AI company.** Five AI teams plan, build and check your work in
+Claude Code. You are the CEO: you approve the plan, and you approve the launch.
 
-![The 3D office: five AI teams at their desks and a project board on the wall](docs/office.png)
+![Walking through the 3D office in first person and opening a team's computer](docs/walk.gif)
 
-The office is a picture of your real files. Every desk is a team file, and the
-board shows your real plans. Add a team file, and a new desk appears.
+- **The one who makes it never approves it.** Another team tries to break the work first.
+- **A 3D office that is real.** Every desk is a team file and the board shows your
+  real plans. Add a team file, and a new desk with a new colleague appears.
+- **Walk up to any computer and use it.** Read that team's instructions, your
+  projects and your files.
+- **Plain text underneath.** No framework to learn, no packages to install, and
+  every rule is a sentence you can change.
+
+| Walk around in first person | Use a colleague's computer |
+|---|---|
+| ![First-person view of the office](docs/first-person.png) | ![A plan open on the computer desktop](docs/computer.png) |
 
 ## Why
 
@@ -43,6 +51,8 @@ cd my-company
 2. Run `claude` in the folder, and type `/idea` and your idea in one sentence.
 3. Read the plan. Say yes, no, or what to change.
 4. In another terminal, run `npm run office` and open http://localhost:4321.
+   Choose **Walk around**: W A S D to walk, the mouse to look, E to use a computer.
+   On a phone-sized touch screen, hold **Walk** and drag to look.
 
 Keep your own copy private if it will hold real company work.
 
@@ -61,6 +71,8 @@ Keep your own copy private if it will hold real company work.
 | Engineering | Code, tests and launch preparation |
 | Testing | Trying it as a real user |
 | Quality and Security | Finding what is wrong before a customer does |
+
+![The whole office from above](docs/office.png)
 
 ![Visiting the Quality and Security team shows its job, its model and its instructions](docs/team.png)
 
@@ -93,7 +105,7 @@ your own version, and show us.
 - The rules are instructions, not a lock. Claude Code asks before the push,
   publish and deploy commands listed in `.claude/settings.json`.
 - The office shows what is in the files. It does not show agents working live,
-  and you cannot give orders in it.
+  and you give orders in Claude Code, not in it.
 
 ## Licence
 

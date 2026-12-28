@@ -11,7 +11,7 @@ CLAUDE.md                     the company rules, read at the start of every chat
 company/profile.md            who you are; you fill it in
 company/decisions.md          what you decided, and why
 projects/_template/plan.md    the empty plan that /idea fills in
-office/                       the 3D office; it only reads
+office/                       the 3D office and its computers; they only read
 ```
 
 ## What happens when you type `/idea`

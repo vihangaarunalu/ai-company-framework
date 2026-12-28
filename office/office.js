@@ -1,6 +1,7 @@
 // The office. One desk for every file in .claude/agents, so a new team file adds a new desk.
 // Change the look in LOOK, the room in room(), and the people in person().
 import * as T from './vendor/three.module.min.js';
+import { openComputer } from './computer.js';
 
 const LOOK = {
   wall: '#f1ece1', floor: '#c9a27a', plank: '#b98f66', rug: '#5f8580', wood: '#a9774a', metal: '#3c4648',
@@ -62,6 +63,7 @@ function picture(w, h, draw) {
 }
 
 // ---------- the room ----------
+const shell = new T.Group();
 function room(W, D) {
   scene.add(new T.HemisphereLight('#f4f8ff', '#d8c2a6', 2.1));
   const sun = new T.DirectionalLight('#fff0d6', 2.1);
@@ -111,6 +113,18 @@ function room(W, D) {
   box(scene, .06, 1.9, 3.7, LOOK.metal, -W / 2 + .05, 1.95, 0);
   const face = add(scene, new T.PlaneGeometry(3.56, 1.78), new T.MeshBasicMaterial({ map: board, toneMapped: false }), -W / 2 + .09, 1.95, 0);
   face.rotation.y = Math.PI / 2; face.castShadow = false; face.userData.open = 'projects'; clickable.push(face);
+
+  // Walls, ceiling and signs that are only there while you walk.
+  scene.add(shell);
+  const inside = (w, h, c, x, y, z, rx, ry) => { const m = add(shell, new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: c, roughness: .9 }), x, y, z); m.rotation.set(rx, ry, 0); m.castShadow = false; return m; };
+  inside(W, H, LOOK.wall, 0, H / 2, D / 2, 0, Math.PI); inside(D, H, LOOK.wall, W / 2, H / 2, 0, 0, -Math.PI / 2); const top = add(shell, new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ color: '#e9e5db', toneMapped: false }), 0, H, 0); top.rotation.x = Math.PI / 2; top.castShadow = false;
+  for (let i = 0; i < n; i++) for (const z of [-D / 4, D / 4]) { const l = add(shell, new T.PlaneGeometry(1.5, .4), new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), -W / 2 + (i + .5) * step, H - .01, z); l.rotation.x = Math.PI / 2; l.castShadow = false; }
+  const sign = (w, h, x, z, ry, big, small) => {
+    const t = picture(1024, 1024 * h / w, (g, a, b) => { g.fillStyle = '#152238'; g.fillRect(0, 0, a, b); g.textAlign = 'center'; g.fillStyle = '#f1f6ff'; let f = 104; do g.font = `650 ${f -= 4}px system-ui, sans-serif`; while (g.measureText(big).width > a - 90 && f > 30); g.fillText(big, a / 2, b * .5); g.font = '44px system-ui, sans-serif'; g.fillStyle = '#f0b24f'; g.fillText(small, a / 2, b * .74); });
+    const m = add(shell, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, toneMapped: false }), x, 2, z); m.rotation.y = ry; m.castShadow = false;
+  };
+  sign(4.6, 1.5, 0, D / 2 - .02, Math.PI, company.name || 'Your company', 'You approve the plan and the launch');
+  sign(3.6, 1.2, W / 2 - .02, 0, -Math.PI / 2, 'The maker never approves', 'Another team checks');
 
   plant(-W / 2 + .8, back + .8, 1.25); plant(W / 2 - .8, back + .8, 1.4); plant(-W / 2 + .8, D / 2 - .9, 1);
   // A low shelf with books under the windows.
@@ -165,6 +179,12 @@ function desk(team, i, x, z) {
   box(g, .42, .02, .29, '#aeb6b8', 0, .777, .52);
   const lid = new T.Group(); lid.position.set(0, .785, .665); lid.rotation.x = .3; g.add(lid);
   box(lid, .42, .27, .014, '#aeb6b8', 0, .135, 0); ball(lid, .028, LOOK.shirts[i % 8], 0, .14, .008).scale.z = .15;
+  const glow = add(lid, new T.PlaneGeometry(.39, .24), new T.MeshBasicMaterial({ toneMapped: false, map: picture(390, 240, (c, w, h) => {
+    const l = c.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#2b7793'); l.addColorStop(1, '#86bfca'); c.fillStyle = l; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#0f434f'; c.fillRect(0, h - 24, w, 24); c.fillStyle = '#f0a94e'; c.fillRect(5, h - 20, 60, 16);
+    c.fillStyle = '#f4f7f8'; c.fillRect(70, 34, 290, 150); c.fillStyle = '#1f7389'; c.fillRect(70, 34, 290, 32); c.fillStyle = '#fff'; c.font = '600 21px system-ui, sans-serif'; c.fillText(team.title, 82, 57);
+    c.fillStyle = '#9db0b6'; for (let k = 0; k < 5; k++) c.fillRect(84, 84 + k * 18, 250 - (k * 53) % 120, 7);
+  }) }), 0, .135, -.009); glow.rotation.y = Math.PI; glow.castShadow = false;
   // Things on the desk.
   tube(g, .04, .035, .09, LOOK.shirts[(i + 3) % 8], .42, .81, .55);
   for (let k = 0; k < 3; k++) box(g, .23, .03, .17, LOOK.shirts[(i + k + 1) % 8], -.6, .78 + k * .031, .6).rotation.y = .12 * k;
@@ -175,7 +195,7 @@ function desk(team, i, x, z) {
   const who = person(team, i); g.add(who.g);
   const hit = add(g, new T.BoxGeometry(1.9, 1.55, 1.5), new T.MeshBasicMaterial({ visible: false }), 0, .78, .4);
   hit.castShadow = hit.receiveShadow = false; hit.userData.team = i; clickable.push(hit);
-  const label = el('button', '', team.title); label.type = 'button'; label.setAttribute('aria-pressed', 'false'); label.onclick = () => visit(i); $('labels').append(label);
+  const label = el('button', '', team.title); label.type = 'button'; label.setAttribute('aria-pressed', 'false'); label.onclick = () => me.on ? useComputer(i) : visit(i); $('labels').append(label);
   desks.push({ x, z, label, ...who, seed: i * 1.7 });
 }
 
@@ -186,7 +206,7 @@ const narrow = () => innerWidth <= 760;
 function home() {
   current = -1; mark();
   // Step back until every corner of the room is on the screen.
-  const yaw = narrow() ? .2 : .36, pitch = narrow() ? .8 : .56, up = Math.tan(camera.fov * Math.PI / 360), side = up * camera.aspect;
+  const yaw = narrow() ? .2 : .36, pitch = narrow() ? .8 : .56, up = Math.tan(36 * Math.PI / 360), side = up * camera.aspect;
   let dist = 6;
   for (const x of [-size.W / 2, size.W / 2]) for (const z of [-size.D / 2, size.D / 2]) for (const y of z < 0 ? [0, 3.6] : [0]) {
     const across = x * Math.cos(yaw) - z * Math.sin(yaw), out = x * Math.sin(yaw) + z * Math.cos(yaw), h = y - .9;
@@ -201,6 +221,64 @@ function visit(i) {
   Object.assign(want, { x: d.x, y: 1, z: d.z + .3, yaw: .38, pitch: .2, dist: narrow() ? 5.4 : 4.6 });
   showTeam(company.teams[i]);
 }
+// ---------- walking in first person ----------
+const me = { on: false, mix: 0, x: 0, z: 0, yaw: 0, pitch: -.06, near: -1, stride: 0 }, held = {};
+const KEYS = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right', shift: 'run' };
+const touch = matchMedia('(pointer: coarse)').matches;
+const locked = () => document.pointerLockElement === canvas;
+function keysText() {
+  $('keys').textContent = touch ? 'Hold Walk to move. Drag to look around.' : locked() ? 'W A S D to walk, Shift to go faster, E to use a computer. Esc frees the mouse.' : 'W A S D to walk, E to use a computer. Click the room to look with the mouse.';
+}
+function walk(on) {
+  if (on) { close(); Object.assign(me, { x: size.W / 2 - 1.9, z: size.D / 2 - .8, yaw: .5, pitch: -.08 }); }
+  else if (locked()) document.exitPointerLock();
+  me.on = on; for (const k in held) held[k] = false;
+  document.body.classList.toggle('walking', on); $('hud').hidden = !on; $('hint').hidden = true; keysText();
+  if (!on) home();
+}
+// A desk, its chair and its person take up this much floor.
+const blocked = (x, z) => Math.abs(x) > size.W / 2 - .35 || Math.abs(z) > size.D / 2 - .35 || desks.some(d => Math.abs(x - d.x) < 1.1 && z > d.z - .55 && z < d.z + 1.25);
+function stepMe(dt) {
+  const f = (held.up ? 1 : 0) - (held.down ? 1 : 0), r = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+  if (f || r) {
+    const v = (held.run ? 4.6 : 2.6) * dt / Math.hypot(f, r), c = Math.cos(me.yaw), s = Math.sin(me.yaw), dx = (r * c - f * s) * v, dz = (-r * s - f * c) * v;
+    if (!blocked(me.x + dx, me.z)) me.x += dx;
+    if (!blocked(me.x, me.z + dz)) me.z += dz;
+    me.stride += Math.hypot(dx, dz) * 5;
+  }
+  // The nearest computer in front of you.
+  let best = -1, far = 2.3;
+  desks.forEach((d, i) => { const dx = d.x - me.x, dz = d.z + .5 - me.z, q = Math.hypot(dx, dz); if (q < far && (-dx * Math.sin(me.yaw) - dz * Math.cos(me.yaw)) / q > .45) { best = i; far = q; } });
+  if (best !== me.near) { me.near = best; $('use').hidden = best < 0; if (best >= 0) $('use').textContent = `${touch ? '' : 'E  '}Use the ${company.teams[best].title} computer`; }
+}
+function useComputer(i) {
+  if (i < 0 || $('computer').open) return;
+  if (locked()) document.exitPointerLock();
+  for (const k in held) held[k] = false;
+  openComputer($('computer'), company, company.teams[i]);
+}
+let shut = 0; // when Esc last closed a computer, so the same press does not end the walk
+function walkControls() {
+  $('computer').addEventListener('cancel', e => { shut = e.timeStamp; });
+  $('walk').onclick = () => { walk(true); if (!touch) canvas.focus(); };
+  $('leave').onclick = () => { walk(false); $('walk').focus(); };
+  $('use').onclick = () => useComputer(me.near);
+  const step = $('step');
+  step.onpointerdown = e => { step.setPointerCapture(e.pointerId); held.up = true; };
+  step.onpointerup = step.onpointercancel = () => { held.up = false; };
+  step.oncontextmenu = e => e.preventDefault();
+  addEventListener('keydown', e => {
+    if (!me.on || $('computer').open || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (KEYS[k]) { held[KEYS[k]] = true; e.preventDefault(); } else if (k === 'e') { useComputer(me.near); e.preventDefault(); } else if (k === 'escape' && e.timeStamp - shut > 250) walk(false);
+  });
+  addEventListener('keyup', e => { const k = KEYS[e.key.toLowerCase()]; if (k) held[k] = false; });
+  addEventListener('blur', () => { for (const k in held) held[k] = false; });
+  document.addEventListener('pointerlockchange', keysText);
+  document.addEventListener('mousemove', e => { if (locked()) turn(e.movementX, e.movementY, .0022); });
+}
+function turn(dx, dy, k) { me.yaw -= dx * k; me.pitch = T.MathUtils.clamp(me.pitch - dy * k, -1.2, 1.1); }
+
 const mark = () => desks.forEach((d, i) => d.label.setAttribute('aria-pressed', String(i === current)));
 
 function controls() {
@@ -209,22 +287,28 @@ function controls() {
   canvas.onpointermove = e => {
     const p = pointers.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; pointers.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    if (me.on) { if (!locked()) turn(-dx, -dy, .005); return; }
     if (pointers.size === 2) { const [a, b] = [...pointers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; return; }
     want.yaw = T.MathUtils.clamp(want.yaw - dx * .005, -.35, 1.25); want.pitch = T.MathUtils.clamp(want.pitch + dy * .004, .08, 1.35);
   };
   canvas.onpointerup = canvas.onpointercancel = e => {
     const tap = pointers.size === 1 && moved < 8 && e.type === 'pointerup'; pointers.delete(e.pointerId); gap = 0;
     if (!tap) return;
+    if (me.on) {
+      if (locked()) useComputer(me.near);
+      else if (e.pointerType === 'mouse') try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ }
+      return;
+    }
     const r = canvas.getBoundingClientRect(), ray = new T.Raycaster();
     ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
     const u = ray.intersectObjects(clickable)[0]?.object.userData;
     if (u?.open) show(u.open); else if (u) visit(u.team);
   };
   const zoom = f => { want.dist = T.MathUtils.clamp(want.dist * f, 2.6, 60); };
-  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * .0012)); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (!me.on) zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * .0012)); }, { passive: false });
 }
 
-const v = new T.Vector3();
+const v = new T.Vector3(), eye = new T.Vector3(), gaze = new T.Quaternion();
 let last = 0;
 function frame(ms) {
   requestAnimationFrame(frame);
@@ -232,17 +316,27 @@ function frame(ms) {
   for (const q in view) view[q] += (want[q] - view[q]) * k;
   camera.position.set(view.x + Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, view.y + Math.sin(view.pitch) * view.dist, view.z + Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist);
   camera.lookAt(view.x, view.y, view.z);
+  if (me.on && !$('computer').open) stepMe(dt);
+  me.mix = still.matches ? +me.on : T.MathUtils.clamp(me.mix + (me.on ? dt : -dt) * 1.3, 0, 1);
+  const m = me.mix * me.mix * (3 - 2 * me.mix);
+  shell.visible = me.mix > .6;
+  if (m) {
+    eye.set(me.x, 1.6 + (still.matches ? 0 : Math.sin(me.stride) * .018), me.z);
+    camera.position.lerp(eye, m); camera.quaternion.slerp(gaze.setFromEuler(new T.Euler(me.pitch, me.yaw, 0, 'YXZ')), m);
+  }
+  const fov = 36 + 28 * m; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld();
   desks.forEach((d, i) => {
     if (!still.matches) {
       d.body.scale.y = 1 + Math.sin(t * 1.5 + d.seed) * .008;
-      const turn = i === current ? view.yaw : Math.sin(t * .35 + d.seed) * .22;
+      const close = me.on && i === me.near, turn = close ? T.MathUtils.clamp(Math.atan2(me.x - d.x, me.z - d.z), -1.2, 1.2) : i === current ? view.yaw : Math.sin(t * .35 + d.seed) * .22;
       d.head.rotation.y += (turn - d.head.rotation.y) * Math.min(1, dt * 4);
-      d.head.rotation.x = i === current ? 0 : .13 + Math.sin(t * .6 + d.seed) * .03;
+      d.head.rotation.x = close ? -.12 : i === current ? 0 : .13 + Math.sin(t * .6 + d.seed) * .03;
     }
     v.set(d.x, 1.72, d.z).project(camera);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     d.label.style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px) translate(-50%, -100%)`;
-    d.label.style.visibility = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 ? '' : 'hidden';
+    d.label.style.visibility = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && (!me.on || Math.hypot(d.x - me.x, d.z - me.z) < 5) ? '' : 'hidden';
   });
   renderer.render(scene, camera);
 }
@@ -270,8 +364,9 @@ const inFile = file => { const p = el('p', 'soft', 'From '); p.append(el('code',
 
 function showTeam(t) {
   const ask = `Ask the ${t.id} team to `, b = el('button', 'copy', 'Copy request');
+  const use = el('button', 'copy second', 'Use its computer'); use.onclick = () => useComputer(company.teams.indexOf(t));
   b.onclick = async () => { try { await navigator.clipboard.writeText(ask); b.textContent = 'Copied. Paste it in Claude Code'; } catch { b.textContent = 'Could not copy. Select the text above'; } };
-  open(el('h2', '', t.title), el('p', '', t.job), el('p', 'soft', `Model: ${t.model}`), el('h3', '', 'Give it work in Claude Code'), el('pre', '', ask + '…'), b, more('Its full instructions', t.body), inFile(t.file));
+  open(el('h2', '', t.title), el('p', '', t.job), el('p', 'soft', `Model: ${t.model}`), el('h3', '', 'Give it work in Claude Code'), el('pre', '', ask + '…'), b, use, more('Its full instructions', t.body), inFile(t.file));
 }
 const item = (title, ...rest) => { const d = el('div', 'item'); d.append(el('h3', '', title), ...rest); return d; };
 const pages = {
@@ -283,7 +378,7 @@ const pages = {
     : [el('p', '', 'Nothing decided yet. When you approve or refuse something, the Chief of Staff writes it in company/decisions.md.')])],
   commands: () => [el('h2', '', 'Commands'), el('p', '', 'Type these in Claude Code, not here. This office only shows what is in the files.'), ...company.skills.map(s => item('/' + s.id, el('p', '', s.job), more('How it works', s.body), inFile(s.file)))],
 };
-const show = id => { if (current > -1) home(); open(...pages[id]()); };
+const show = id => { if (me.on) walk(false); if (current > -1) home(); open(...pages[id]()); };
 
 // ---------- start ----------
 try {
@@ -296,11 +391,11 @@ try {
     desk(t, i, (i % cols - (inRow - 1) / 2) * 3.3 + .5, (r - (rows - 1) / 2) * 3.2 - .1);
   });
   document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => show(b.dataset.open); });
-  $('overview').onclick = () => { close(); home(); };
+  $('overview').onclick = () => { if (me.on) walk(false); close(); home(); };
   $('close').onclick = close;
-  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('computer').open) close(); });
   addEventListener('resize', () => { resize(); if (current < 0) home(); });
-  controls(); resize(); home(); Object.assign(view, want);
+  controls(); walkControls(); resize(); home(); Object.assign(view, want);
   requestAnimationFrame(frame);
 } catch (e) {
   console.error(e);
