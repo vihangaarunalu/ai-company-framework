@@ -48,10 +48,11 @@ The 3D office also needs [Node.js](https://nodejs.org) 18 or newer.
 Open Claude Code in your project folder and paste this:
 
 ```text
-Set up the AI Company Framework in this project. Clone https://github.com/vihangaarunalu/ai-company-framework into a temporary folder, read skills/setup/SKILL.md there, and follow it.
+Run "npx --yes github:vihangaarunalu/ai-company-framework" in this project. Then ask me for my company's name, what it makes and for whom, and what it must never do. Write my answers in company/profile.md.
 ```
 
-Claude adds the teams and asks you three questions about your company.
+Claude asks before it runs the command: choose **Allow**. It adds the teams and then
+asks you about your company.
 
 ### On your computer: install the plugin
 
@@ -78,8 +79,8 @@ The plugin stays ready for your next projects: open one and run the last line.
 2. Open [claude.ai/code](https://claude.ai/code), connect GitHub if it asks, and
    choose that repository.
 3. Paste the text from **The easiest way**.
-4. Claude saves the files on a branch. Merge that branch, so every new cloud
-   session starts with your teams.
+4. Then say `Commit and push this`. Claude saves the files on a branch. Merge that
+   branch on GitHub, so every new cloud session starts with your teams.
 
 The cloud runs the teams and commands. To walk through the 3D office, download your
 repository and open the office on your own computer.
