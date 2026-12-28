@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
 if (require.main === module) {
   const port = Number(process.env.PORT) || 4321;
   server.on('error', e => {
-    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is busy. Try: PORT=${port + 1} npm run office` : e.message);
+    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is busy. Try another one, for example ${port + 1}, with the PORT variable.` : e.message);
     process.exit(1);
   });
   server.listen(port, '127.0.0.1', () => console.log(`Your office is open: http://localhost:${port}   (Ctrl+C closes it)`));

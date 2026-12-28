@@ -56,6 +56,12 @@
    "body": "The CEO's idea: $ARGUMENTS\n\n1. Read `company/profile.md` and `company/decisions.md`.\n2. If the customer or the problem is missing and you cannot reasonably assume\n   it, ask the CEO, at most three questions at once. Otherwise state your\n   assumption and continue.\n3. Choose a short folder name, `projects/<name>/`, that is not already used.\n4. Send the idea, the CEO's own words, and the folder to the `product` agent\n   to write `plan.md`.\n5. If feasibility is in real doubt, ask `engineering` for a short opinion.\n6. Read the plan yourself. Challenge weak claims and return it once if needed.\n7. Show the CEO: the idea in one sentence, who it is for, the first version,\n   the biggest risk, and your recommendation.\n8. Ask for approval, and stop. Do not design or build before the answer.\n9. Record the CEO's decision in `company/decisions.md` and in the plan."
   },
   {
+   "id": "office",
+   "job": "Open the 3D office that shows the company's teams and projects. Use when the user types /office or asks to see or walk through the office.",
+   "file": ".claude/skills/office/SKILL.md",
+   "body": "1. If this is a cloud session, the user cannot open a localhost page from it. Say\n   so, and give them the command to run in this folder on their own computer:\n   `node office/server.js`. Then stop.\n2. If http://localhost:4321/company.json already answers for this company, give\n   the link. Otherwise start `node office/server.js` in the background. If the port\n   is busy, use another one with the `PORT` variable. If Node.js is missing, say\n   that it comes from https://nodejs.org.\n3. Check that the page answers, then give the link and say: choose **Walk around**,\n   W A S D to walk, the mouse to look, E to use a computer.\n4. Leave it running until the user asks to close it. Close only the one you started."
+  },
+  {
    "id": "progress",
    "job": "Give the CEO a short progress report on the company or one project. Use when someone asks for progress, status, an update, or types /progress.",
    "file": ".claude/skills/progress/SKILL.md",

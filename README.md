@@ -35,26 +35,95 @@ We put two faults into a small tea shop bill on purpose. Its own test said
 [Read the whole report](examples/check-report.md). It was one run on a small
 example, not a study.
 
-## Start in five minutes
+## Add it to your Claude
 
-You need [Claude Code](https://code.claude.com/docs) and, for the 3D office,
-[Node.js](https://nodejs.org) 18 or newer. There is nothing else to install.
+Choose the way you use Claude Code. Every way puts the same files in **your own
+project** and never replaces a file you already have.
+
+You need a Claude plan that includes [Claude Code](https://code.claude.com/docs).
+The 3D office also needs [Node.js](https://nodejs.org) 18 or newer.
+
+### The easiest way: ask Claude
+
+Open Claude Code in your project folder and paste this:
+
+```text
+Set up the AI Company Framework in this project. Clone https://github.com/vihangaarunalu/ai-company-framework into a temporary folder, read skills/setup/SKILL.md there, and follow it.
+```
+
+Claude adds the teams and asks you three questions about your company.
+
+### On your computer: install the plugin
+
+In Claude Code, type these one at a time:
+
+```text
+/plugin marketplace add vihangaarunalu/ai-company-framework
+```
+```text
+/plugin install ai-company@ai-company-framework
+```
+```text
+/reload-plugins
+```
+```text
+/ai-company:setup
+```
+
+The plugin stays ready for your next projects: open one and run the last line.
+
+### In the cloud: claude.ai/code
+
+1. Make a new **private** repository on GitHub, with a README, or choose one you have.
+2. Open [claude.ai/code](https://claude.ai/code), connect GitHub if it asks, and
+   choose that repository.
+3. Paste the text from **The easiest way**.
+4. Claude saves the files on a branch. Merge that branch, so every new cloud
+   session starts with your teams.
+
+The cloud runs the teams and commands. To walk through the 3D office, download your
+repository and open the office on your own computer.
+
+### With one terminal command
+
+Run this inside your project folder:
 
 ```bash
-git clone https://github.com/vihangaarunalu/ai-company-framework my-company
-```
-```bash
-cd my-company
+npx github:vihangaarunalu/ai-company-framework
 ```
 
-1. Write a few lines about your company in `company/profile.md`.
-2. Run `claude` in the folder, and type `/idea` and your idea in one sentence.
-3. Read the plan. Say yes, no, or what to change.
-4. In another terminal, run `npm run office` and open http://localhost:4321.
-   Choose **Walk around**: W A S D to walk, the mouse to look, E to use a computer.
-   On a phone-sized touch screen, hold **Walk** and drag to look.
+## Your first ten minutes
 
-Keep your own copy private if it will hold real company work.
+1. **Start a new chat** in your project, so the teams and commands load.
+2. **Give an idea:**
+
+   ```text
+   /idea A one-page website where a village tea shop shows today's menu
+   ```
+3. **Read the plan** and answer: yes, no, or what to change. Nothing should be built
+   before your yes.
+4. **After it is built, have it checked** by a team that did not make it:
+
+   ```text
+   /check
+   ```
+5. **See your company:** type `/office`, open the link, and choose **Walk around**.
+   W A S D to walk, the mouse to look, E to use a computer. On a touch screen, hold
+   **Walk** and drag to look.
+
+You can also speak normally, for example `Ask the design team to make the menu
+easier to read on a phone`.
+
+### If something does not work
+
+| What you see | What to do |
+|---|---|
+| `/idea` is not found | Start a new chat in the project folder. In the cloud, check that the branch was merged |
+| "Port 4321 is busy" | The office is already open, or type `/office` and Claude uses another port |
+| `node` or `npx` is not found | Install [Node.js](https://nodejs.org), then open a new terminal |
+| The office is empty | Start it from your own project, not from another folder |
+
+Keep your project private if it will hold real company work.
 
 ## What is inside
 
@@ -63,6 +132,7 @@ Keep your own copy private if it will hold real company work.
 | `/idea` | A one-page plan, before anything is built | [Tea shop plan](examples/tea-shop-plan.md) |
 | `/check` | Another team tries to break the work | [Check report](examples/check-report.md) |
 | `/progress` | A short report from the real files | |
+| `/office` | The 3D office, on your own computer | |
 
 | Team | Its job |
 |---|---|

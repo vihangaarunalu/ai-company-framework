@@ -36,6 +36,25 @@ const get = (port, url, headers = {}, method = 'GET') => new Promise((ok, no) =>
   } finally { fs.rmSync(dir, { recursive: true }); }
   console.log('ok  a new team, a project and a decision are found');
 
+  const { setup } = require('../setup.js');
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-'));
+  try {
+    fs.mkdirSync(path.join(own, '.claude/agents'), { recursive: true }); fs.mkdirSync(path.join(own, 'company'));
+    fs.writeFileSync(path.join(own, 'CLAUDE.md'), '# Mine\n');
+    fs.writeFileSync(path.join(own, '.claude/agents/design.md'), 'my own design team');
+    fs.writeFileSync(path.join(own, '.claude/settings.json'), '{"model":"x","permissions":{"ask":["Bash(rm:*)"],"allow":["Read"]}}');
+    const r = setup(own), text = f => fs.readFileSync(path.join(own, f), 'utf8');
+    assert.deepStrictEqual(r.skipped, ['.claude/agents/design.md']);
+    assert.strictEqual(text('.claude/agents/design.md'), 'my own design team');
+    assert(text('CLAUDE.md').startsWith('# Mine\n') && text('CLAUDE.md').includes('The maker never approves'));
+    const s = JSON.parse(text('.claude/settings.json'));
+    assert(s.model === 'x' && s.permissions.allow[0] === 'Read' && s.permissions.ask.includes('Bash(rm:*)') && s.permissions.ask.includes('Bash(git push:*)'));
+    assert(readCompany(own).teams.length === c.teams.length && fs.existsSync(path.join(own, 'office/vendor/three.module.min.js')));
+    const once = text('CLAUDE.md'); assert.deepStrictEqual(setup(own).added, []); assert.strictEqual(text('CLAUDE.md'), once);
+    fs.writeFileSync(path.join(own, '.claude/settings.json'), 'not json'); setup(own); assert.strictEqual(text('.claude/settings.json'), 'not json');
+  } finally { fs.rmSync(own, { recursive: true }); }
+  console.log('ok  setup adds the company to a project and replaces nothing');
+
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
   try {

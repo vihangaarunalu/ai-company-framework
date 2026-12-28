@@ -1,9 +1,10 @@
 {
   "name": "ai-company-framework",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Run Claude Code like a small company, with a 3D office that shows your real teams and projects.",
   "license": "MIT",
+  "bin": { "ai-company-framework": "setup.js" },
   "scripts": {
     "office": "node office/server.js",
     "test": "node office/test.js"

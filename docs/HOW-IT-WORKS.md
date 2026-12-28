@@ -11,6 +11,7 @@ CLAUDE.md                     the company rules, read at the start of every chat
 company/profile.md            who you are; you fill it in
 company/decisions.md          what you decided, and why
 projects/_template/plan.md    the empty plan that /idea fills in
+setup.js, skills/setup/       add all of this to another project
 office/                       the 3D office and its computers; they only read
 ```
 
@@ -68,12 +69,15 @@ You did not build this work, and your job is to find what is wrong with it...
   reports faults and does not repair them. `Bash` can still change files, so its
   instructions forbid that too.
 
-## Use it in a project you already have
+## What setup changes in your project
 
-1. Copy `.claude/agents`, `.claude/skills`, `company` and `projects/_template`
-   into your project. Do not copy over files you already have.
-2. Add the five rules from our `CLAUDE.md` to your own `CLAUDE.md`.
-3. Add the `ask` lines from `.claude/settings.json` to yours.
-4. For the office, copy `office` and run `node office/server.js`.
+`setup.js` does the copying, whichever way you install. It:
 
-Then start with `/check` on something you believe is finished.
+- adds the teams, commands, company files, plan template and office;
+- adds the company rules at the end of your `CLAUDE.md`, or makes one;
+- adds the push, publish and deploy questions to `.claude/settings.json`;
+- replaces nothing, and tells you which of your files it left alone.
+
+To undo it, delete those files and the part of `CLAUDE.md` after
+`<!-- ai-company-framework -->`. To update a team later, delete its file and run
+setup again.
