@@ -35,10 +35,20 @@ flowchart LR
 | `/check` | An independent team tries to break the work |
 | `/progress` | A short, honest report from the real files |
 
-## What we saw
+## See it work
 
-In one repair round of our own software, the maker's tests all passed. An
-independent checker then found seven more gaps. That is one case, not a study.
+We put two faults into a small tea shop bill on purpose. Its own test said
+`all tests passed`. Then we ran `/check`:
+
+> **Not ready: the bill totals are wrong, both with and without a discount.** The
+> existing test says `all tests passed`, but it only tries an empty bill.
+>
+> 1. **The last item is never charged.** One item at 100 totals **0**.
+> 2. **The discount comes off as an amount, not a percentage.** 10% off 200 gives
+>    **190** instead of 180.
+
+It changed nothing, listed what nobody had tested, and asked before repairing.
+This was one run on a small example, not a study.
 
 ## Limits
 
