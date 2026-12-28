@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company office</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1 id="name">Your company</h1>
+  <nav aria-label="Office">
+    <button data-open="projects">Projects</button>
+    <button data-open="decisions">Decisions</button>
+    <button data-open="commands">Commands</button>
+    <button id="overview">Whole office</button>
+  </nav>
+</header>
+<main>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="labels" role="group" aria-label="Teams"></div>
+  <p id="note" hidden></p>
+  <p id="hint">Click a team to visit it. Drag to look around, scroll to come closer.</p>
+</main>
+<aside id="panel" aria-label="Details" tabindex="-1" hidden>
+  <button id="close" aria-label="Close details">×</button>
+  <div id="content"></div>
+</aside>
+<script type="module" src="office.js"></script>
+</body>
+</html>
